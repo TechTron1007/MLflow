@@ -84,8 +84,9 @@ def _get_root_uri_and_artifact_path(artifact_uri):
     # directly. urlparse incorrectly interprets the drive letter as a URL scheme
     # (e.g. scheme='c'), causing a "Could not find a registered artifact
     # repository" error. Convert to a file:// URI before parsing.
-    if is_windows() and pathlib.PureWindowsPath(str(artifact_uri)).drive:
-        artifact_uri = path_to_local_file_uri(str(artifact_uri))
+    uri_str = str(artifact_uri)
+    if is_windows() and len(uri_str) >= 3 and uri_str[0].isalpha() and uri_str[1] == ":" and uri_str[2] in ("\\", "/"):
+        artifact_uri = path_to_local_file_uri(uri_str)
     parsed_uri = urllib.parse.urlparse(str(artifact_uri))
     prefix = ""
     if parsed_uri.scheme and not parsed_uri.path.startswith("/"):
