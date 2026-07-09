@@ -335,3 +335,130 @@ def test_download_artifacts(mlflow_artifact_repo, tmp_path):
         ]
         assert read_file(paths[0]) == "data_a"
         assert read_file(paths[1]) == "data_b"
+
+
+def _make_presigned_repo():
+    return MlflowArtifactsRepository("mlflow-artifacts:/api/2.0/mlflow-artifacts/artifacts")
+
+
+def _mock_server_info_response(uploads=False, downloads=False, status_code=200):
+    resp = mock.Mock()
+    resp.status_code = status_code
+    resp.json.return_value = {
+        "store_type": "SqlStore",
+        "workspaces_enabled": False,
+        "trace_archival_enabled": False,
+        "presigned_uploads_enabled": uploads,
+        "presigned_downloads_enabled": downloads,
+    }
+    return resp
+
+
+def test_auto_detects_presigned_upload_from_server_info(monkeypatch):
+    monkeypatch.delenv("MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD", raising=False)
+    repo = _make_presigned_repo()
+    with mock.patch(
+        "mlflow.store.artifact.mlflow_artifacts_repo.http_request",
+        return_value=_mock_server_info_response(uploads=True),
+    ):
+        assert repo._is_multipart_upload_enabled() is True
+
+
+def test_auto_detects_presigned_download_from_server_info(monkeypatch):
+    monkeypatch.delenv("MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD", raising=False)
+    repo = _make_presigned_repo()
+    with mock.patch(
+        "mlflow.store.artifact.mlflow_artifacts_repo.http_request",
+        return_value=_mock_server_info_response(downloads=True),
+    ):
+        assert repo._is_multipart_download_enabled() is True
+
+
+def test_env_var_true_overrides_server_no_support(monkeypatch):
+    monkeypatch.setenv("MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD", "true")
+    repo = _make_presigned_repo()
+    assert repo._is_multipart_upload_enabled() is True
+
+
+def test_env_var_false_overrides_server_support(monkeypatch):
+    monkeypatch.setenv("MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD", "false")
+    repo = _make_presigned_repo()
+    assert repo._is_multipart_upload_enabled() is False
+
+
+def test_env_var_false_overrides_server_download_support(monkeypatch):
+    monkeypatch.setenv("MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD", "false")
+    repo = _make_presigned_repo()
+    assert repo._is_multipart_download_enabled() is False
+
+
+def test_old_server_without_fields_defaults_to_disabled(monkeypatch):
+    monkeypatch.delenv("MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD", raising=False)
+    monkeypatch.delenv("MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD", raising=False)
+    repo = _make_presigned_repo()
+
+    resp = mock.Mock()
+    resp.status_code = 200
+    resp.json.return_value = {
+        "store_type": "SqlStore",
+        "workspaces_enabled": False,
+    }
+
+    with mock.patch(
+        "mlflow.store.artifact.mlflow_artifacts_repo.http_request",
+        return_value=resp,
+    ):
+        assert repo._is_multipart_upload_enabled() is False
+        assert repo._is_multipart_download_enabled() is False
+
+
+def test_server_info_404_defaults_to_disabled(monkeypatch):
+    monkeypatch.delenv("MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD", raising=False)
+    repo = _make_presigned_repo()
+
+    resp = mock.Mock()
+    resp.status_code = 404
+
+    with mock.patch(
+        "mlflow.store.artifact.mlflow_artifacts_repo.http_request",
+        return_value=resp,
+    ):
+        assert repo._is_multipart_upload_enabled() is False
+
+
+def test_server_info_network_error_defaults_to_disabled(monkeypatch):
+    monkeypatch.delenv("MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD", raising=False)
+    repo = _make_presigned_repo()
+
+    with mock.patch(
+        "mlflow.store.artifact.mlflow_artifacts_repo.http_request",
+        side_effect=ConnectionError("connection refused"),
+    ):
+        assert repo._is_multipart_upload_enabled() is False
+
+
+def test_capabilities_cached_per_instance(monkeypatch):
+    monkeypatch.delenv("MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD", raising=False)
+    repo = _make_presigned_repo()
+
+    with mock.patch(
+        "mlflow.store.artifact.mlflow_artifacts_repo.http_request",
+        return_value=_mock_server_info_response(uploads=True, downloads=True),
+    ) as mock_request:
+        assert repo._is_multipart_upload_enabled() is True
+        assert repo._is_multipart_download_enabled() is True
+        mock_request.assert_called_once()
+
+
+def test_separate_instances_fetch_independently(monkeypatch):
+    monkeypatch.delenv("MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD", raising=False)
+    repo1 = _make_presigned_repo()
+    repo2 = _make_presigned_repo()
+
+    with mock.patch(
+        "mlflow.store.artifact.mlflow_artifacts_repo.http_request",
+        return_value=_mock_server_info_response(uploads=True),
+    ) as mock_request:
+        repo1._is_multipart_upload_enabled()
+        repo2._is_multipart_upload_enabled()
+        assert mock_request.call_count == 2

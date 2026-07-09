@@ -6609,10 +6609,23 @@ def _get_server_info():
         store_type = "SqlStore"
     else:
         store_type = None
+
+    presigned_uploads_enabled = False
+    presigned_downloads_enabled = False
+    if _is_serving_proxied_artifacts():
+        try:
+            artifact_repo = _get_artifact_repo_mlflow_artifacts()
+            presigned_uploads_enabled = isinstance(artifact_repo, MultipartUploadMixin)
+            presigned_downloads_enabled = isinstance(artifact_repo, MultipartDownloadMixin)
+        except Exception:
+            pass
+
     return jsonify({
         "store_type": store_type,
         "workspaces_enabled": MLFLOW_ENABLE_WORKSPACES.get(),
         "trace_archival_enabled": trace_archival_enabled,
+        "presigned_uploads_enabled": presigned_uploads_enabled,
+        "presigned_downloads_enabled": presigned_downloads_enabled,
     })
 
 
