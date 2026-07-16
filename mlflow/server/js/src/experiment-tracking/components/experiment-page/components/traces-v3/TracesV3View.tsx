@@ -12,6 +12,7 @@ import { TracesV3PageWrapper } from './TracesV3PageWrapper';
 import { useMonitoringViewState } from '@mlflow/mlflow/src/experiment-tracking/hooks/useMonitoringViewState';
 import { useExperiments } from '../../hooks/useExperiments';
 import { TracesV3Toolbar } from './TracesV3Toolbar';
+import { TracesV3SavedViewsButton, TracesV3ShareButton } from './TracesV3SavedViews';
 import { useAssistant } from '@mlflow/mlflow/src/assistant';
 import {
   useMonitoringFilters,
@@ -42,9 +43,13 @@ const TracesV3Content = ({
         timeRange={timeRange}
         drawerWidth="80vw"
         toolbarAddons={
-          isLocalServer ? (
-            <AnalyzeWithAssistantButton componentId="mlflow.assistant.traces_toolbar_button" onClick={openPanel} />
-          ) : undefined
+          <>
+            {experimentId && <TracesV3SavedViewsButton experimentId={experimentId} />}
+            {experimentId && <TracesV3ShareButton experimentId={experimentId} />}
+            {isLocalServer && (
+              <AnalyzeWithAssistantButton componentId="mlflow.assistant.traces_toolbar_button" onClick={openPanel} />
+            )}
+          </>
         }
       />
     );
