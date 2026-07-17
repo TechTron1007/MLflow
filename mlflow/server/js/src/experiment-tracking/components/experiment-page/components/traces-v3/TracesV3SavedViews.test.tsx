@@ -133,6 +133,24 @@ describe('TracesV3SavedViewsButton', () => {
     errorSpy.mockRestore();
   });
 
+  test('at the saved-view cap, shows the at-cap message and disables Save without writing', async () => {
+    // Seed 40 views (MAX_SAVED_VIEWS) so the experiment is exactly at the cap.
+    const cappedTags = Array.from({ length: 40 }, (_, i) => ({
+      key: `mlflow.traceViewState.cap${i}`,
+      value: encodeSavedViewEnvelope(`View ${i}`, 'x', i),
+    }));
+    mockExperiment(cappedTags);
+    renderButton();
+    await openDropdown();
+
+    await userEvent.click(screen.getByTestId('trace-saved-views-save-current'));
+    expect(await screen.findByTestId('save-trace-view-at-cap-message')).toBeInTheDocument();
+    // Even with a valid name typed, Save stays disabled and never dispatches a write.
+    await userEvent.type(await screen.findByTestId('save-trace-view-name-input'), 'One too many');
+    expect(screen.getByTestId('save-trace-view-save-button')).toBeDisabled();
+    expect(mockSetExperimentTagApi).not.toHaveBeenCalled();
+  });
+
   test('saving captures the live column/sort selection from context (not the empty URL)', async () => {
     render(
       <IntlProvider locale="en">

@@ -322,6 +322,9 @@ const TracesV3LogsImpl = React.memo(
       rawColumns: rawPreviewColumns,
       rawSort: rawPreviewSort,
       allColumns,
+      // The user's OWN selection (not the preview) — snapshotted for the override Undo.
+      ownColumns: selectedColumns,
+      ownSort: tableSort,
       setSelectedColumns,
       setTableSort,
       exitPreview,

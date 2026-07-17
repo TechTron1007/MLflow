@@ -50,6 +50,11 @@ export const TRACE_SHARE_URL_PARAM_KEY = 'traceViewShareKey';
 // the encoded envelope length before dispatching.
 const MAX_TAG_VALUE_LENGTH = 5000;
 
+// Client-side cap (mirrors the runs MAX_SAVED_VIEWS): each view is a tag and `get-experiment`
+// returns every tag value, so the count is bounded to keep that payload small. Best-effort; tags
+// have no server-side count constraint.
+export const MAX_SAVED_VIEWS = 40;
+
 // The URL params that make up a Traces view. `filter` is multi-valued (one param per active
 // filter); searchQuery / isGroupedBySession are in-memory in TracesV3Logs and not yet captured.
 const SINGLE_VALUE_KEYS = ['selectedColumns', 'sort', 'viewState', 'startTimeLabel', 'startTime', 'endTime'] as const;
@@ -89,8 +94,15 @@ const encodeLiveViewState = (live: TraceLiveViewState): CapturedTraceViewState['
 };
 
 const getTraceSavedViewTagKey = (id: string) => `${TRACE_SAVED_VIEW_TAG_PREFIX}${id}`;
-const getTraceSavedViewIdFromTagKey = (key: string) =>
-  key.startsWith(TRACE_SAVED_VIEW_TAG_PREFIX) ? key.slice(TRACE_SAVED_VIEW_TAG_PREFIX.length) : null;
+const getTraceSavedViewIdFromTagKey = (key: string) => {
+  if (!key.startsWith(TRACE_SAVED_VIEW_TAG_PREFIX)) {
+    return null;
+  }
+  // A key that is exactly the prefix (no id) yields an empty id, which would collide across tags;
+  // treat it as not a saved-view key (mirrors the runs getSavedViewIdFromTagKey).
+  const id = key.slice(TRACE_SAVED_VIEW_TAG_PREFIX.length);
+  return id === '' ? null : id;
+};
 
 const captureTraceViewState = (params: URLSearchParams, live?: TraceLiveViewState | null): CapturedTraceViewState => {
   const single: CapturedTraceViewState['single'] = {};
@@ -154,8 +166,13 @@ const useTraceSavedViews = ({ experimentId }: { experimentId: string }) => {
   const liveViewState = useContext(TraceLiveViewStateContext);
   const { data: experiment, refetch } = useGetExperimentQuery({ experimentId });
 
-  // The traces Apollo experiment query does not fetch `allowedActions`, so default to unrestricted —
-  // mirroring `canModifyExperiment`'s behavior when `allowedActions` is undefined.
+  // KNOWN LIMITATION: read-only enforcement is deferred on the Traces tab. The runs variant gates
+  // Save/Delete on `canModifyExperiment(experiment)`, but the traces Apollo experiment query does not
+  // fetch `allowedActions`, so we default to unrestricted (matching `canModifyExperiment` when
+  // `allowedActions` is undefined). A read-only user therefore still sees Save/Delete; the write just
+  // fails server-side. To enforce it, add `allowedActions` to the Apollo GET_EXPERIMENT query and gate
+  // on it here. Left open deliberately — saved views are intended to eventually be allowed for
+  // read-only users, so unrestricted is the desired direction rather than a stricter gate.
   const canModify = true;
 
   const views: TraceSavedViewSummary[] = useMemo(() => {
@@ -180,8 +197,26 @@ const useTraceSavedViews = ({ experimentId }: { experimentId: string }) => {
       .sort((a, b) => b.createdAt - a.createdAt);
   }, [experiment?.tags]);
 
+  const atCap = views.length >= MAX_SAVED_VIEWS;
+
   const saveView = useCallback(
     async (name: string) => {
+      // Guard the view cap before writing (the button is also disabled at the cap, but block here too
+      // in case a save is triggered another way).
+      if (atCap) {
+        Utils.displayGlobalErrorNotification(
+          intl.formatMessage(
+            {
+              defaultMessage:
+                'This experiment has reached the maximum of {max} saved views. Delete a view before saving a new one.',
+              description: 'Error toast shown when saving a traces view once the experiment is at the saved-view cap',
+            },
+            { max: MAX_SAVED_VIEWS },
+          ),
+          3,
+        );
+        return null;
+      }
       // Reject a duplicate name (case-insensitive, trimmed) before writing. Best-effort: tags have
       // no server-side uniqueness constraint, so concurrent writers can still both win.
       const normalized = name.trim().toLowerCase();
@@ -216,7 +251,7 @@ const useTraceSavedViews = ({ experimentId }: { experimentId: string }) => {
       await refetch();
       return { id, state };
     },
-    [dispatch, experimentId, refetch, searchParams, liveViewState, views, intl],
+    [dispatch, experimentId, refetch, searchParams, liveViewState, views, atCap, intl],
   );
 
   const deleteView = useCallback(
@@ -281,23 +316,28 @@ const useTraceSavedViews = ({ experimentId }: { experimentId: string }) => {
 
   const activeShareKey = searchParams.get(TRACE_SHARE_URL_PARAM_KEY);
 
-  return { views, canModify, saveView, deleteView, openView, buildShareUrl, activeShareKey };
+  return { views, canModify, atCap, saveView, deleteView, openView, buildShareUrl, activeShareKey };
 };
 
 const SaveTraceViewModal = ({
   experimentId,
   visible,
+  saveView,
+  atCap,
   onCancel,
   onSaved,
 }: {
   experimentId: string;
   visible: boolean;
+  // Threaded from the parent (which already holds the useTraceSavedViews instance) so the modal does
+  // not open a second Apollo subscription / trigger a duplicate refetch on save.
+  saveView: (name: string) => Promise<{ id: string; state: CapturedTraceViewState } | null>;
+  atCap: boolean;
   onCancel: () => void;
   onSaved: (state: CapturedTraceViewState, id: string) => void;
 }) => {
   const { theme } = useDesignSystemTheme();
   const intl = useIntl();
-  const { saveView } = useTraceSavedViews({ experimentId });
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedUrl, setSavedUrl] = useState<string | null>(null);
@@ -311,7 +351,7 @@ const SaveTraceViewModal = ({
 
   const handleSave = useCallback(async () => {
     const trimmed = name.trim();
-    if (!trimmed || saving) {
+    if (!trimmed || saving || atCap) {
       return;
     }
     setSaving(true);
@@ -336,7 +376,7 @@ const SaveTraceViewModal = ({
     } finally {
       setSaving(false);
     }
-  }, [name, saving, saveView, experimentId, onSaved, intl]);
+  }, [name, saving, atCap, saveView, experimentId, onSaved, intl]);
 
   return (
     <Modal
@@ -371,6 +411,15 @@ const SaveTraceViewModal = ({
               description="Explanation shown in the save-traces-view modal describing what a saved view captures"
             />
           </Typography.Text>
+          {atCap && (
+            <Typography.Text color="error" data-testid="save-trace-view-at-cap-message">
+              <FormattedMessage
+                defaultMessage="This experiment has reached the maximum of {max} saved views. Delete a view before saving a new one."
+                description="Message shown in the save-traces-view modal when the experiment has reached the saved-view cap"
+                values={{ max: MAX_SAVED_VIEWS }}
+              />
+            </Typography.Text>
+          )}
           <div css={{ display: 'flex', gap: theme.spacing.sm }}>
             <Input
               componentId="mlflow.traces.save_view.name_input"
@@ -389,7 +438,7 @@ const SaveTraceViewModal = ({
               data-testid="save-trace-view-save-button"
               type="primary"
               loading={saving}
-              disabled={!name.trim()}
+              disabled={!name.trim() || atCap}
               onClick={handleSave}
             >
               <FormattedMessage defaultMessage="Save" description="Button that saves the current traces view" />
@@ -409,7 +458,9 @@ const SaveTraceViewModal = ({
  */
 export const TracesV3SavedViewsButton = ({ experimentId }: { experimentId: string }) => {
   const intl = useIntl();
-  const { views, canModify, deleteView, openView, buildShareUrl } = useTraceSavedViews({ experimentId });
+  const { views, canModify, atCap, saveView, deleteView, openView, buildShareUrl } = useTraceSavedViews({
+    experimentId,
+  });
   const [showSaveModal, setShowSaveModal] = useState(false);
   // Held above the dropdown so the confirm dialog survives the dropdown closing on outside-click:
   // a DangerModal rendered inside DropdownMenu.Content would be torn down when the menu dismisses.
@@ -507,6 +558,8 @@ export const TracesV3SavedViewsButton = ({ experimentId }: { experimentId: strin
       <SaveTraceViewModal
         experimentId={experimentId}
         visible={showSaveModal}
+        saveView={saveView}
+        atCap={atCap}
         onCancel={() => setShowSaveModal(false)}
         onSaved={() => {
           // Keep the modal open so the share-link phase (savedUrl) is shown; the modal resets its
@@ -526,6 +579,7 @@ export const TracesV3SavedViewsButton = ({ experimentId }: { experimentId: strin
  */
 export const TracesV3ShareButton = ({ experimentId }: { experimentId: string }) => {
   const [showModal, setShowModal] = useState(false);
+  const { saveView, atCap } = useTraceSavedViews({ experimentId });
 
   return (
     <>
@@ -543,6 +597,8 @@ export const TracesV3ShareButton = ({ experimentId }: { experimentId: string }) 
       <SaveTraceViewModal
         experimentId={experimentId}
         visible={showModal}
+        saveView={saveView}
+        atCap={atCap}
         onCancel={() => setShowModal(false)}
         onSaved={() => {
           // Keep the modal open so the share-link phase (savedUrl) is shown; it resets on close.
