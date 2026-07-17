@@ -64,6 +64,9 @@ interface GenAITracesTableToolbarProps {
   selectedColumns: TracesTableColumn[];
   toggleColumns: (newColumns: TracesTableColumn[]) => void;
   setSelectedColumns: (nextSelected: TracesTableColumn[]) => void;
+  // When set, the sort and column-selector controls render disabled. Used while previewing a saved
+  // view, where the toolbar shows the preview's columns/sort but editing is deferred to Override.
+  columnControlsDisabled?: boolean;
 
   // Actions
   traceActions?: TraceActions;
@@ -113,6 +116,7 @@ export const GenAITracesTableToolbar: React.FC<React.PropsWithChildren<GenAITrac
       selectedColumns,
       toggleColumns,
       setSelectedColumns,
+      columnControlsDisabled,
       assessmentInfos,
       experimentId,
       traceInfos,
@@ -180,6 +184,7 @@ export const GenAITracesTableToolbar: React.FC<React.PropsWithChildren<GenAITrac
             enableGrouping={shouldEnableTagGrouping()}
             isLoading={shouldDisplayLoadingState}
             isError={shouldDisplayErrorState}
+            disabled={columnControlsDisabled}
           />
 
           <EvaluationsOverviewColumnSelectorGrouped
@@ -189,6 +194,7 @@ export const GenAITracesTableToolbar: React.FC<React.PropsWithChildren<GenAITrac
             setSelectedColumns={setSelectedColumns}
             isLoading={shouldDisplayLoadingState}
             isError={shouldDisplayErrorState}
+            disabled={columnControlsDisabled}
           />
           {traceActions && experimentId && (
             <GenAITracesTableActions
