@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import { Button, useDesignSystemTheme } from '@databricks/design-system';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 import {
   type EvaluationsOverviewTableSort,
   type TracesTableColumn,
@@ -89,6 +89,7 @@ export const useSavedViewPreview = ({
   exitPreview: () => void;
 }) => {
   const { theme } = useDesignSystemTheme();
+  const intl = useIntl();
   const columns = useMemo(
     () => (active ? decodePreviewColumns(rawColumns, allColumns) : undefined),
     [active, rawColumns, allColumns],
@@ -100,6 +101,19 @@ export const useSavedViewPreview = ({
   const override = useCallback(() => {
     const previousColumns = ownColumns;
     const previousSort = ownSort;
+    // Nothing decoded (e.g. Override clicked before allColumns finished loading, or a view saved
+    // against an incompatible schema): don't silently exit preview claiming success — tell the user
+    // and stay in preview so they can retry once columns resolve.
+    if (!columns && !sort) {
+      Utils.displayGlobalErrorNotification(
+        intl.formatMessage({
+          defaultMessage: 'This view could not be applied. Try again in a moment.',
+          description: 'Traces page > shared view > error toast when overriding before the view could be decoded',
+        }),
+        3,
+      );
+      return;
+    }
     if (columns) {
       setSelectedColumns(columns);
     }
@@ -129,7 +143,7 @@ export const useSavedViewPreview = ({
       </span>,
       5,
     );
-  }, [columns, sort, ownColumns, ownSort, setSelectedColumns, setTableSort, exitPreview, theme.spacing.sm]);
+  }, [columns, sort, ownColumns, ownSort, setSelectedColumns, setTableSort, exitPreview, theme.spacing.sm, intl]);
 
   // Drop the preview without writing anything; the user's own state resurfaces untouched.
   const discard = useCallback(() => {

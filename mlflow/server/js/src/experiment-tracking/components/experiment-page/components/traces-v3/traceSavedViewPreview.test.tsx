@@ -2,6 +2,7 @@ import { jest, describe, it, expect } from '@jest/globals';
 import type { ReactNode } from 'react';
 import { renderHook, act } from '@testing-library/react';
 import { DesignSystemProvider } from '@databricks/design-system';
+import { IntlProvider } from 'react-intl';
 import { decodePreviewColumns, decodePreviewSort, useSavedViewPreview } from './traceSavedViewPreview';
 import { type TracesTableColumn, TracesTableColumnType } from '@databricks/web-shared/genai-traces-table';
 import Utils from '@mlflow/mlflow/src/common/utils/Utils';
@@ -12,9 +13,13 @@ const allColumns: TracesTableColumn[] = [
   { id: 'execution_duration', label: 'Duration', type: TracesTableColumnType.TRACE_INFO },
 ];
 
-// useSavedViewPreview reads useDesignSystemTheme (for the Undo toast), so it must render inside a
-// DesignSystemProvider.
-const wrapper = ({ children }: { children: ReactNode }) => <DesignSystemProvider>{children}</DesignSystemProvider>;
+// useSavedViewPreview reads useDesignSystemTheme (Undo toast) and useIntl (error toast), so it must
+// render inside a DesignSystemProvider and an IntlProvider.
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <IntlProvider locale="en">
+    <DesignSystemProvider>{children}</DesignSystemProvider>
+  </IntlProvider>
+);
 
 describe('decodePreviewColumns', () => {
   it('maps a comma-joined id list to the matching column objects, preserving order', () => {
@@ -128,5 +133,19 @@ describe('useSavedViewPreview', () => {
     expect(args.setSelectedColumns).not.toHaveBeenCalled();
     expect(args.setTableSort).not.toHaveBeenCalled();
     expect(args.exitPreview).toHaveBeenCalledTimes(1);
+  });
+
+  it('override with nothing decoded shows an error and stays in preview (no write, no exit)', () => {
+    const errorSpy = jest.spyOn(Utils, 'displayGlobalErrorNotification').mockImplementation(() => {});
+    // Both raw values unresolvable (e.g. Override clicked before allColumns loaded).
+    const args = { ...baseArgs(), rawColumns: 'ghost_a,ghost_b', rawSort: 'malformed' };
+    const { result } = renderHook(() => useSavedViewPreview(args), { wrapper });
+    act(() => result.current.override());
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(args.setSelectedColumns).not.toHaveBeenCalled();
+    expect(args.setTableSort).not.toHaveBeenCalled();
+    expect(args.exitPreview).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
   });
 });

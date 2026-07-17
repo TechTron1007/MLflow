@@ -158,7 +158,7 @@ interface TraceSavedViewSummary {
  * (the traces route's source of truth) and written via the redux tag thunks the runs feature already
  * ships; after a write we refetch Apollo so the new view shows up in the list.
  */
-const useTraceSavedViews = ({ experimentId }: { experimentId: string }) => {
+export const useTraceSavedViews = ({ experimentId }: { experimentId: string }) => {
   const dispatch = useDispatch<ThunkDispatch>();
   const navigate = useNavigate();
   const intl = useIntl();
@@ -236,7 +236,9 @@ const useTraceSavedViews = ({ experimentId }: { experimentId: string }) => {
       const state = captureTraceViewState(searchParams, liveViewState);
       const compressedState = await textCompressDeflate(JSON.stringify(state));
       const id = getUUID();
-      const envelope = encodeSavedViewEnvelope(name, compressedState, Date.now());
+      // Store the trimmed name so the duplicate check (which normalizes via trim) and the stored
+      // value agree — otherwise "  My View  " would slip past the check yet persist with padding.
+      const envelope = encodeSavedViewEnvelope(name.trim(), compressedState, Date.now());
       if (envelope.length > MAX_TAG_VALUE_LENGTH) {
         Utils.displayGlobalErrorNotification(
           intl.formatMessage({
@@ -318,6 +320,12 @@ const useTraceSavedViews = ({ experimentId }: { experimentId: string }) => {
 
   return { views, canModify, atCap, saveView, deleteView, openView, buildShareUrl, activeShareKey };
 };
+
+/**
+ * The value returned by {@link useTraceSavedViews}. Hoist the hook once (in TracesV3View) and thread
+ * this down to the Views + Share buttons so they share a single Apollo subscription and one `atCap`.
+ */
+export type TraceSavedViewsApi = ReturnType<typeof useTraceSavedViews>;
 
 const SaveTraceViewModal = ({
   experimentId,
@@ -456,11 +464,15 @@ const SaveTraceViewModal = ({
  * body is the shared {@link SavedViewsMenu}; this component owns the traces data source, the
  * copy-link clipboard + toast, the delete-confirmation dialog, and the save modal.
  */
-export const TracesV3SavedViewsButton = ({ experimentId }: { experimentId: string }) => {
+export const TracesV3SavedViewsButton = ({
+  experimentId,
+  savedViews,
+}: {
+  experimentId: string;
+  savedViews: TraceSavedViewsApi;
+}) => {
   const intl = useIntl();
-  const { views, canModify, atCap, saveView, deleteView, openView, buildShareUrl } = useTraceSavedViews({
-    experimentId,
-  });
+  const { views, canModify, atCap, saveView, deleteView, openView, buildShareUrl } = savedViews;
   const [showSaveModal, setShowSaveModal] = useState(false);
   // Held above the dropdown so the confirm dialog survives the dropdown closing on outside-click:
   // a DangerModal rendered inside DropdownMenu.Content would be torn down when the menu dismisses.
@@ -577,9 +589,15 @@ export const TracesV3SavedViewsButton = ({ experimentId }: { experimentId: strin
  * more discoverable, top-level entry point to the same flow as the Views dropdown's "Save current
  * view…" item.
  */
-export const TracesV3ShareButton = ({ experimentId }: { experimentId: string }) => {
+export const TracesV3ShareButton = ({
+  experimentId,
+  savedViews,
+}: {
+  experimentId: string;
+  savedViews: TraceSavedViewsApi;
+}) => {
   const [showModal, setShowModal] = useState(false);
-  const { saveView, atCap } = useTraceSavedViews({ experimentId });
+  const { saveView, atCap } = savedViews;
 
   return (
     <>

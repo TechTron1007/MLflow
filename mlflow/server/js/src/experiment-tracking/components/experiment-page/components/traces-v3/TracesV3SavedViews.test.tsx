@@ -4,7 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import { DesignSystemProvider } from '@databricks/design-system';
 
-import { TracesV3SavedViewsButton, TracesV3ShareButton, TraceLiveViewStateProvider } from './TracesV3SavedViews';
+import {
+  TracesV3SavedViewsButton,
+  TracesV3ShareButton,
+  TraceLiveViewStateProvider,
+  useTraceSavedViews,
+} from './TracesV3SavedViews';
 import { MockedReduxStoreProvider } from '../../../../../common/utils/TestUtils';
 import { setupTestRouter, testRoute, TestRouter } from '../../../../../common/utils/RoutingTestUtils';
 import { useGetExperimentQuery } from '@mlflow/mlflow/src/experiment-tracking/hooks/useExperimentQuery';
@@ -52,12 +57,24 @@ const mockExperiment = (tags: { key: string; value: string }[]) => {
 
 const { history } = setupTestRouter();
 
+// The buttons take the useTraceSavedViews result as a prop (hoisted once in TracesV3View so both
+// buttons share one Apollo subscription); these harnesses call the hook the same way for the tests.
+const SavedViewsButtonHarness = ({ experimentId }: { experimentId: string }) => {
+  const savedViews = useTraceSavedViews({ experimentId });
+  return <TracesV3SavedViewsButton experimentId={experimentId} savedViews={savedViews} />;
+};
+
+const ShareButtonHarness = ({ experimentId }: { experimentId: string }) => {
+  const savedViews = useTraceSavedViews({ experimentId });
+  return <TracesV3ShareButton experimentId={experimentId} savedViews={savedViews} />;
+};
+
 const renderButton = () =>
   render(
     <IntlProvider locale="en">
       <DesignSystemProvider>
         <MockedReduxStoreProvider>
-          <TracesV3SavedViewsButton experimentId="exp-1" />
+          <SavedViewsButtonHarness experimentId="exp-1" />
         </MockedReduxStoreProvider>
       </DesignSystemProvider>
     </IntlProvider>,
@@ -162,7 +179,7 @@ describe('TracesV3SavedViewsButton', () => {
                 tableSort: { key: 'tokens', type: 'trace-info' as any, asc: true },
               }}
             >
-              <TracesV3SavedViewsButton experimentId="exp-1" />
+              <SavedViewsButtonHarness experimentId="exp-1" />
             </TraceLiveViewStateProvider>
           </MockedReduxStoreProvider>
         </DesignSystemProvider>
@@ -208,7 +225,7 @@ describe('TracesV3ShareButton', () => {
       <IntlProvider locale="en">
         <DesignSystemProvider>
           <MockedReduxStoreProvider>
-            <TracesV3ShareButton experimentId="exp-1" />
+            <ShareButtonHarness experimentId="exp-1" />
           </MockedReduxStoreProvider>
         </DesignSystemProvider>
       </IntlProvider>,
