@@ -3851,6 +3851,7 @@ def _get_presigned_download_url(artifact_path):
     a presigned URL for downloading an artifact directly from cloud storage.
     """
     artifact_path = validate_path_is_safe(artifact_path)
+    artifact_path = _get_workspace_scoped_repo_path_if_enabled(artifact_path)
 
     artifact_repo = _get_artifact_repo_mlflow_artifacts()
     _validate_support_multipart_download(artifact_repo)
@@ -6610,13 +6611,13 @@ def _get_server_info():
     else:
         store_type = None
 
-    presigned_uploads_enabled = False
-    presigned_downloads_enabled = False
+    multipart_uploads_enabled = False
+    multipart_downloads_enabled = False
     if _is_serving_proxied_artifacts():
         try:
             artifact_repo = _get_artifact_repo_mlflow_artifacts()
-            presigned_uploads_enabled = isinstance(artifact_repo, MultipartUploadMixin)
-            presigned_downloads_enabled = isinstance(artifact_repo, MultipartDownloadMixin)
+            multipart_uploads_enabled = isinstance(artifact_repo, MultipartUploadMixin)
+            multipart_downloads_enabled = isinstance(artifact_repo, MultipartDownloadMixin)
         except Exception:
             pass
 
@@ -6624,8 +6625,8 @@ def _get_server_info():
         "store_type": store_type,
         "workspaces_enabled": MLFLOW_ENABLE_WORKSPACES.get(),
         "trace_archival_enabled": trace_archival_enabled,
-        "presigned_uploads_enabled": presigned_uploads_enabled,
-        "presigned_downloads_enabled": presigned_downloads_enabled,
+        "multipart_uploads_enabled": multipart_uploads_enabled,
+        "multipart_downloads_enabled": multipart_downloads_enabled,
     })
 
 

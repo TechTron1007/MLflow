@@ -75,9 +75,10 @@ class HttpArtifactRepository(ArtifactRepository, MultipartUploadMixin):
     def log_artifact(self, local_file, artifact_path=None):
         verify_artifact_path(artifact_path)
 
+        # Check size first so small uploads skip capability detection (e.g. /server-info).
         if (
-            self._is_multipart_upload_enabled()
-            and os.path.getsize(local_file) >= MLFLOW_MULTIPART_UPLOAD_MINIMUM_FILE_SIZE.get()
+            os.path.getsize(local_file) >= MLFLOW_MULTIPART_UPLOAD_MINIMUM_FILE_SIZE.get()
+            and self._is_multipart_upload_enabled()
         ):
             try:
                 self._try_multipart_upload(local_file, artifact_path)

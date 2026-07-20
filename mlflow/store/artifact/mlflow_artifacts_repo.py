@@ -1,5 +1,6 @@
 import logging
 import re
+import threading
 from http import HTTPStatus
 from urllib.parse import urlparse, urlunparse
 
@@ -19,6 +20,9 @@ from mlflow.utils.rest_utils import http_request
 _logger = logging.getLogger(__name__)
 
 _SERVER_INFO_ENDPOINT = "/api/3.0/mlflow/server-info"
+# resolve_uri always embeds this service root; strip it to recover the deployment base URL
+# used for /server-info (which lives beside /api/2.0, not under it).
+_ARTIFACTS_SERVICE_ROOT = "/api/2.0/mlflow-artifacts/artifacts"
 
 
 def _check_if_host_is_numeric(hostname):
@@ -72,6 +76,7 @@ class MlflowArtifactsRepository(HttpArtifactRepository):
             registry_uri=registry_uri,
         )
         self._server_capabilities: dict[str, bool] | None = None
+        self._server_capabilities_lock = threading.Lock()
 
     @classmethod
     def resolve_uri(cls, artifact_uri, tracking_uri):
@@ -113,46 +118,56 @@ class MlflowArtifactsRepository(HttpArtifactRepository):
         return resolved_artifacts_uri.replace("///", "/").rstrip("/")
 
     @property
-    def _tracking_host_creds(self):
-        """Credentials for the tracking server root (not the artifact sub-path)."""
-        return get_default_host_creds(self.tracking_uri)
+    def _artifact_server_host_creds(self):
+        """Credentials for the artifact-serving server root (not the artifact sub-path).
+
+        Uses the resolved artifact URI host so `mlflow-artifacts://other-host/...` probes
+        that host. Strips `/api/2.0/mlflow-artifacts/artifacts...` while preserving any tracking
+        URI path prefix (e.g. `/mlflow`) so `/server-info` is requested at the correct base.
+        """
+        uri, _, _ = self.artifact_uri.partition(_ARTIFACTS_SERVICE_ROOT)
+        return get_default_host_creds(uri.rstrip("/"))
 
     def _fetch_server_capabilities(self):
-        """Fetch and cache presigned artifact capabilities from /server-info."""
+        """Fetch and cache multipart artifact capabilities from /server-info."""
         if self._server_capabilities is not None:
             return self._server_capabilities
 
-        try:
-            response = http_request(
-                host_creds=self._tracking_host_creds,
-                endpoint=_SERVER_INFO_ENDPOINT,
-                method="GET",
-                timeout=3,
-                max_retries=0,
-                raise_on_status=False,
-            )
-            if response.status_code == 200:
-                data = response.json()
-                self._server_capabilities = {
-                    "presigned_uploads": data.get("presigned_uploads_enabled", False),
-                    "presigned_downloads": data.get("presigned_downloads_enabled", False),
-                }
-            else:
-                self._server_capabilities = {}
-        except Exception:
-            self._server_capabilities = {}
+        with self._server_capabilities_lock:
+            if self._server_capabilities is not None:
+                return self._server_capabilities
 
-        return self._server_capabilities
+            try:
+                response = http_request(
+                    host_creds=self._artifact_server_host_creds,
+                    endpoint=_SERVER_INFO_ENDPOINT,
+                    method="GET",
+                    timeout=3,
+                    max_retries=0,
+                    raise_on_status=False,
+                )
+                if response.status_code == 200:
+                    data = response.json()
+                    self._server_capabilities = {
+                        "multipart_uploads": data.get("multipart_uploads_enabled", False),
+                        "multipart_downloads": data.get("multipart_downloads_enabled", False),
+                    }
+                else:
+                    self._server_capabilities = {}
+            except Exception:
+                self._server_capabilities = {}
+
+            return self._server_capabilities
 
     def _is_multipart_upload_enabled(self):
         if MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD.is_set():
             return MLFLOW_ENABLE_PROXY_MULTIPART_UPLOAD.get()
-        return self._fetch_server_capabilities().get("presigned_uploads", False)
+        return self._fetch_server_capabilities().get("multipart_uploads", False)
 
     def _is_multipart_download_enabled(self):
         if MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD.is_set():
             return MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD.get()
-        return self._fetch_server_capabilities().get("presigned_downloads", False)
+        return self._fetch_server_capabilities().get("multipart_downloads", False)
 
     def _download_file(self, remote_file_path, local_path):
         if self._is_multipart_download_enabled():
