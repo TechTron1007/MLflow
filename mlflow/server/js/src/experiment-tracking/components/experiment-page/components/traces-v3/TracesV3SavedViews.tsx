@@ -472,11 +472,14 @@ export const TracesV3SavedViewsButton = ({
   savedViews: TraceSavedViewsApi;
 }) => {
   const intl = useIntl();
-  const { views, canModify, atCap, saveView, deleteView, openView, buildShareUrl } = savedViews;
+  const { views, canModify, atCap, saveView, deleteView, openView, buildShareUrl, activeShareKey } = savedViews;
   const [showSaveModal, setShowSaveModal] = useState(false);
   // Held above the dropdown so the confirm dialog survives the dropdown closing on outside-click:
   // a DangerModal rendered inside DropdownMenu.Content would be torn down when the menu dismisses.
   const [pendingDelete, setPendingDelete] = useState<TraceSavedViewSummary | null>(null);
+  // Label the trigger with the previewed view's name so the toolbar reflects which saved view is
+  // applied; falls back to the generic "Views" when none is active or the id no longer resolves.
+  const activeView = activeShareKey ? views.find((view) => view.id === activeShareKey) : undefined;
 
   // Copy the link and fire a page-level toast rather than a tooltip (easily clipped inside a
   // dropdown). The link carries the view's OWN stored state, not whatever the user is viewing now.
@@ -524,10 +527,16 @@ export const TracesV3SavedViewsButton = ({
             icon={<BookmarkIcon />}
             data-testid="trace-saved-views-trigger"
           >
-            <FormattedMessage
-              defaultMessage="Views"
-              description="Label for the saved views dropdown in the traces toolbar"
-            />
+            {activeView ? (
+              <span css={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {activeView.name}
+              </span>
+            ) : (
+              <FormattedMessage
+                defaultMessage="Views"
+                description="Label for the saved views dropdown in the traces toolbar"
+              />
+            )}
           </Button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Content align="end">
@@ -536,6 +545,7 @@ export const TracesV3SavedViewsButton = ({
             testIdPrefix="trace-saved-views"
             views={views}
             canModify={canModify}
+            activeViewId={activeShareKey}
             onOpen={openView}
             onCopyLink={handleCopyLink}
             onRequestDelete={setPendingDelete}

@@ -45,14 +45,18 @@ const TracesV3Content = ({
         endpointName={endpointName || ''}
         timeRange={timeRange}
         drawerWidth="80vw"
+        toolbarCornerAddons={
+          experimentId && (
+            <>
+              <TracesV3SavedViewsButton experimentId={experimentId} savedViews={savedViews} />
+              <TracesV3ShareButton experimentId={experimentId} savedViews={savedViews} />
+            </>
+          )
+        }
         toolbarAddons={
-          <>
-            {experimentId && <TracesV3SavedViewsButton experimentId={experimentId} savedViews={savedViews} />}
-            {experimentId && <TracesV3ShareButton experimentId={experimentId} savedViews={savedViews} />}
-            {isLocalServer && (
-              <AnalyzeWithAssistantButton componentId="mlflow.assistant.traces_toolbar_button" onClick={openPanel} />
-            )}
-          </>
+          isLocalServer && (
+            <AnalyzeWithAssistantButton componentId="mlflow.assistant.traces_toolbar_button" onClick={openPanel} />
+          )
         }
       />
     );

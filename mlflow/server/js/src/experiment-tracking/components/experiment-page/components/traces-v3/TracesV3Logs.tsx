@@ -146,6 +146,7 @@ const TracesV3LogsImpl = React.memo(
     disableActions = false,
     customDefaultSelectedColumns,
     toolbarAddons,
+    toolbarCornerAddons,
     drawerWidth,
   }: {
     /**
@@ -173,6 +174,10 @@ const TracesV3LogsImpl = React.memo(
     disableActions?: boolean;
     customDefaultSelectedColumns?: (column: TracesTableColumn) => boolean;
     toolbarAddons?: React.ReactNode;
+    // Rendered in the toolbar's top-right corner, above the sampled-count badge, for page-level
+    // controls (saved views) that should sit apart from the filter/sort/column cluster. Wrapped in
+    // the same live-view-state provider as addons so a "Save" placed here captures live columns/sort.
+    toolbarCornerAddons?: React.ReactNode;
     drawerWidth?: string | number;
   }) => {
     // When viewing a single experiment, pass its ID to enable experiment-specific
@@ -687,6 +692,15 @@ const TracesV3LogsImpl = React.memo(
                   <TraceLiveViewStateProvider value={liveSavedViewState}>{toolbarAddons}</TraceLiveViewStateProvider>
                 ) : (
                   toolbarAddons
+                )
+              }
+              cornerAddons={
+                toolbarCornerAddons ? (
+                  <TraceLiveViewStateProvider value={liveSavedViewState}>
+                    {toolbarCornerAddons}
+                  </TraceLiveViewStateProvider>
+                ) : (
+                  toolbarCornerAddons
                 )
               }
               isGroupedBySession={forceGroupBySession || isGroupedBySession}
