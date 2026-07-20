@@ -461,6 +461,7 @@ def _create_llm_and_tool_spans(
                 },
                 attributes={
                     "model": msg.get("model", "unknown"),
+                    SpanAttributeKey.MODEL: msg.get("model", "unknown"),
                     SpanAttributeKey.MESSAGE_FORMAT: "anthropic",
                 },
             )
@@ -776,6 +777,7 @@ def _create_sdk_child_spans(
                     },
                     attributes={
                         "model": getattr(msg, "model", "unknown"),
+                        SpanAttributeKey.MODEL: getattr(msg, "model", "unknown"),
                         SpanAttributeKey.MESSAGE_FORMAT: "anthropic",
                     },
                 )
@@ -784,6 +786,8 @@ def _create_sdk_child_spans(
                     "role": "assistant",
                     "content": [{"type": "text", "text": block.text} for block in text_blocks],
                 })
+                if usage := getattr(msg, "usage", None):
+                    _set_token_usage_attribute(llm_span, usage)
                 llm_span.end()
                 pending_messages = []
                 continue
