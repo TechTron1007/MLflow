@@ -27,8 +27,8 @@ import { ExperimentPageTabName } from '@mlflow/mlflow/src/experiment-tracking/co
 import { useGetExperimentQuery } from '@mlflow/mlflow/src/experiment-tracking/hooks/useExperimentQuery';
 import {
   decodeSavedViewEnvelope,
+  deserializePersistedState,
   encodeSavedViewEnvelope,
-  inflateSavedViewState,
 } from '@mlflow/mlflow/src/experiment-tracking/components/experiment-page/utils/savedViewEnvelope';
 import { SavedViewsMenu, type SavedViewMenuItem } from '../saved-views/SavedViewsMenu';
 
@@ -281,7 +281,7 @@ export const useTraceSavedViews = ({ experimentId }: { experimentId: string }) =
       try {
         // Decoding a stored envelope can throw on a corrupt/incompatible tag value; keep the user on
         // the current view rather than navigating into a broken state.
-        state = (await inflateSavedViewState(decodeSavedViewEnvelope(tag.value))) as CapturedTraceViewState;
+        state = (await deserializePersistedState(decodeSavedViewEnvelope(tag.value))) as CapturedTraceViewState;
       } catch {
         Utils.displayGlobalErrorNotification(
           intl.formatMessage({
@@ -307,7 +307,7 @@ export const useTraceSavedViews = ({ experimentId }: { experimentId: string }) =
         return null;
       }
       try {
-        const state = (await inflateSavedViewState(decodeSavedViewEnvelope(tag.value))) as CapturedTraceViewState;
+        const state = (await deserializePersistedState(decodeSavedViewEnvelope(tag.value))) as CapturedTraceViewState;
         return getTraceSavedViewShareUrl(experimentId, state, id);
       } catch {
         return null;
