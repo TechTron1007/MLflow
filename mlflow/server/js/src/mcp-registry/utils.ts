@@ -1,5 +1,6 @@
 import type { TagProps } from '@databricks/design-system';
-import type { MCPStatus, MCPTool, ServerJSONPayload } from './types';
+import type { MCPAccessEndpoint, MCPServer, MCPRemoteTransportType, MCPTool, ServerJSONPayload } from './types';
+import { MCPStatus, MCPServerAction } from './types';
 
 export const sanitizeHref = (url: string | undefined): string | undefined => {
   if (!url) return undefined;
@@ -15,17 +16,17 @@ export const sanitizeHref = (url: string | undefined): string | undefined => {
 };
 
 export const STATUS_TAG_COLOR: Record<MCPStatus, TagProps['color']> = {
-  draft: 'charcoal',
-  active: 'lime',
-  deprecated: 'lemon',
-  deleted: 'coral',
+  [MCPStatus.DRAFT]: 'charcoal',
+  [MCPStatus.ACTIVE]: 'lime',
+  [MCPStatus.DEPRECATED]: 'lemon',
+  [MCPStatus.DELETED]: 'coral',
 };
 
 export const STATUS_TRANSITIONS: Record<MCPStatus, MCPStatus[]> = {
-  draft: ['active'],
-  active: ['draft', 'deprecated'],
-  deprecated: ['active'],
-  deleted: [],
+  [MCPStatus.DRAFT]: [MCPStatus.ACTIVE],
+  [MCPStatus.ACTIVE]: [MCPStatus.DRAFT, MCPStatus.DEPRECATED],
+  [MCPStatus.DEPRECATED]: [MCPStatus.ACTIVE],
+  [MCPStatus.DELETED]: [],
 };
 
 export const LATEST_ALIAS = 'latest';
@@ -37,6 +38,7 @@ export const MCP_QUERY_KEYS = {
   SERVER: 'mcp_server',
   SERVER_VERSIONS: 'mcp_server_versions',
   SERVER_LATEST_VERSION: 'mcp_server_latest_version',
+  SERVER_ENDPOINTS: 'mcp_server_endpoints',
 } as const;
 
 export const DEFAULT_PAGE_SIZE = 25;
@@ -46,10 +48,63 @@ export const resolveDisplayName = (server: { display_name?: string; name: string
   return server.display_name || server.name;
 };
 
+const resolveVersionDisplayName = (
+  version: { display_name?: string; server_json?: { title?: string } } | null | undefined,
+  fallback: string,
+): string => {
+  return version?.display_name || version?.server_json?.title || fallback;
+};
+
+export const resolveEndpointDisplayName = (endpoint: {
+  server_name: string;
+  resolved_version?: { display_name?: string; server_json?: { title?: string } } | null;
+}): string => {
+  return resolveVersionDisplayName(endpoint.resolved_version, endpoint.server_name);
+};
+
+const TRANSPORT_LABELS: Record<MCPRemoteTransportType, string> = {
+  'streamable-http': 'streamable-http',
+  sse: 'sse',
+};
+
+export const formatTransportType = (transport: MCPRemoteTransportType): string => {
+  return TRANSPORT_LABELS[transport] || transport;
+};
+
+export const isValidEndpointUrl = (url: string): boolean => {
+  const trimmed = url.trim();
+  if (!/^https?:\/\//.test(trimmed)) return false;
+  try {
+    return Boolean(new URL(trimmed).hostname);
+  } catch {
+    return false;
+  }
+};
+
 export const tagsRecordToArray = (tags: Record<string, string> = {}): { key: string; value: string }[] =>
   Object.entries(tags).map(([key, value]) => ({ key, value }));
 
-export interface ServerJsonValidationResult {
+const hasNoEndpoints = (server: MCPServer): boolean => (server.access_endpoints?.length ?? 0) === 0;
+
+export const isServerDimmed = (server: MCPServer): boolean =>
+  hasNoEndpoints(server) || server.status !== MCPStatus.ACTIVE;
+
+export const formatEndpointTarget = (endpoint: Pick<MCPAccessEndpoint, 'server_alias' | 'server_version'>): string =>
+  endpoint.server_alias ? `@${endpoint.server_alias}` : endpoint.server_version || '—';
+
+const hasAction = (actions: MCPServerAction[] | undefined, action: MCPServerAction) =>
+  actions === undefined || actions.includes(action);
+
+export const getServerPermissions = (server?: MCPServer) => {
+  const actions = server?.allowed_actions;
+  return {
+    canUpdate: hasAction(actions, MCPServerAction.UPDATE),
+    canDelete: hasAction(actions, MCPServerAction.DELETE),
+    canManage: hasAction(actions, MCPServerAction.MANAGE),
+  };
+};
+
+interface ServerJsonValidationResult {
   valid: boolean;
   error?: string;
   parsed?: ServerJSONPayload;

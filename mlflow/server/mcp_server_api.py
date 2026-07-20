@@ -23,7 +23,7 @@ from mlflow.entities.mcp_server import (
     MCPTool,
     validate_mcp_server_name,
 )
-from mlflow.entities.mcp_server_version import MCPServerVersion
+from mlflow.entities.mcp_server_version import ConnectOptionSettings, MCPServerVersion
 from mlflow.exceptions import MlflowException
 from mlflow.protos.databricks_pb2 import PERMISSION_DENIED, RESOURCE_ALREADY_EXISTS, ErrorCode
 from mlflow.utils.validation import (
@@ -206,6 +206,7 @@ class CreateMCPServerVersionRequest(BaseModel):
     tools: list[MCPToolRequestPayload] | None = Field(
         default=None, max_length=_MAX_MCP_TOOLS_PER_LIST
     )
+    connect_options: dict[str, ConnectOptionSettings] | None = None
 
 
 class UpdateMCPServerVersionRequest(BaseModel):
@@ -214,6 +215,7 @@ class UpdateMCPServerVersionRequest(BaseModel):
     tools: list[MCPToolRequestPayload] | None = Field(
         default=None, max_length=_MAX_MCP_TOOLS_PER_LIST
     )
+    connect_options: dict[str, ConnectOptionSettings] | None = None
 
 
 class CreateMCPAccessEndpointRequest(BaseModel):
@@ -497,6 +499,8 @@ def _update_mcp_server_version_kwargs(
         kwargs["status"] = _parse_status(body.status)
     if "tools" in provided_fields:
         kwargs["tools"] = _tool_payloads_to_entities(body.tools)
+    if "connect_options" in provided_fields:
+        kwargs["connect_options"] = body.connect_options
     return kwargs
 
 
@@ -678,6 +682,7 @@ def create_mcp_server_version(
         status=status,
         tools=tools,
         created_by=username,
+        connect_options=body.connect_options,
     )
     return MCPServerVersionResponse.from_entity(ver)
 
