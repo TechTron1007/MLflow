@@ -155,10 +155,6 @@ module.exports = {
     "",
   "codegen_mlflow_app_src_experiment-tracking_components_experiment-page_components_experimentviewnotes.tsx_57":
     "",
-  "codegen_mlflow_app_src_experiment-tracking_components_experiment-page_components_header_experimentgetsharelinkmodal.tsx_101":
-    "",
-  "codegen_mlflow_app_src_experiment-tracking_components_experiment-page_components_header_experimentgetsharelinkmodal.tsx_115":
-    "",
   "codegen_mlflow_app_src_experiment-tracking_components_experiment-page_components_header_experimentviewheadersharebutton.tsx_44":
     "",
   "codegen_mlflow_app_src_experiment-tracking_components_experiment-page_components_runs_cells_datasetscellrenderer.tsx_172":
@@ -1354,15 +1350,20 @@ module.exports = {
   "mlflow.experiment_page.runs.add_tags": "",
   "mlflow.experiment_page.runs_table.column_selector": "",
   "mlflow.experiment_page.runs_table.column_selector.reset_to_defaults": "",
+  "mlflow.experiment_page.save_and_share_view.link": "",
+  "mlflow.experiment_page.save_and_share_view.modal": "",
+  "mlflow.experiment_page.save_and_share_view.name_input": "",
+  "mlflow.experiment_page.save_and_share_view.save_button": "",
+  "mlflow.experiment_page.saved_views": "",
+  "mlflow.experiment_page.saved_views.delete_confirm": "",
+  "mlflow.experiment_page.saved_views.trigger": "",
   "mlflow.experiment_page.scorers.advanced_settings_toggle": "",
   "mlflow.experiment_page.scorers.auto_evaluate_toggle": "",
   "mlflow.experiment_page.scorers.filter_string_input": "",
   "mlflow.experiment_page.scorers.filter_string_syntax_link": "",
   "mlflow.experiment_page.scorers.search_traces_syntax_link": "",
-  "mlflow.experiment_page.share_link.simplified_warning": "",
-  "mlflow.experiment_page.shared_view.banner": "",
-  "mlflow.experiment_page.shared_view.discard": "",
-  "mlflow.experiment_page.shared_view.override": "",
+  "mlflow.experiment_page.share_current_view": "",
+  "mlflow.experiment_page.shared_view": "",
   "mlflow.experiment_page.shared_view.override_undo": "",
   "mlflow.experiment_page.sort_dropdown.search": "",
   "mlflow.experiment_page.sort_dropdown.sort_asc": "",
@@ -2236,6 +2237,16 @@ module.exports = {
   "mlflow.traces.onboarding.step2.otel_code.copy": "",
   "mlflow.traces.onboarding.step2.otel_install.copy": "",
   "mlflow.traces.onboarding.trace_with_agent": "",
+  "mlflow.traces.save_view.link": "",
+  "mlflow.traces.save_view.modal": "",
+  "mlflow.traces.save_view.name_input": "",
+  "mlflow.traces.save_view.save_button": "",
+  "mlflow.traces.saved_views": "",
+  "mlflow.traces.saved_views.delete_confirm": "",
+  "mlflow.traces.saved_views.trigger": "",
+  "mlflow.traces.share_current_view": "",
+  "mlflow.traces.shared_view": "",
+  "mlflow.traces.shared_view.override_undo": "",
 
   // -- mlflow.traces-tab --
   "mlflow.traces-tab.trace-count": "",

@@ -99,6 +99,10 @@
     "defaultMessage": "Optional description",
     "description": "Webhook description placeholder"
   },
+  "+Vc8hK": {
+    "defaultMessage": "Share",
+    "description": "Label for the button that opens the save-and-share-view modal in the experiment runs toolbar"
+  },
   "+WPAn1": {
     "defaultMessage": "Enter model name...",
     "description": "Placeholder for custom model input"
@@ -507,6 +511,10 @@
     "defaultMessage": "Outputs of the trace, derived from the root span's outputs",
     "description": "Tooltip description for the Response column in the traces table"
   },
+  "0HUkFk": {
+    "defaultMessage": "Your view was overridden.",
+    "description": "Traces page > shared view > confirmation toast after overriding the user's view with a shared view"
+  },
   "0HbGko": {
     "defaultMessage": "Model",
     "description": "Run page > Overview > Logged models > Unknown model flavor"
@@ -586,6 +594,10 @@
   "0ja5l/": {
     "defaultMessage": "No tags found.",
     "description": "Text for no tags found in editable form table in MLflow"
+  },
+  "0jvNkS": {
+    "defaultMessage": "+ Save current view...",
+    "description": "Menu item that opens the modal to save the current view"
   },
   "0ktvTS": {
     "defaultMessage": "Trace archival retention unit",
@@ -1151,6 +1163,10 @@
     "defaultMessage": "No metrics or parameters available",
     "description": "Message displayed when no metrics or params are available in the compare runs chart configure modal"
   },
+  "3VcYyV": {
+    "defaultMessage": "Views",
+    "description": "Label for the saved views dropdown button in the experiment header"
+  },
   "3X52Jw": {
     "defaultMessage": "This tab displays all the traces logged to this logged model. MLflow supports automatic tracing for many popular generative AI frameworks. Follow the steps below to log your first trace. For more information about MLflow Tracing, visit the <a>MLflow documentation</a>.",
     "description": "Message that explains the function of the 'Traces' tab in logged model page. This message is followed by a tutorial explaining how to get started with MLflow Tracing."
@@ -1683,10 +1699,6 @@
     "defaultMessage": "Max. tokens: {max_tokens}",
     "description": "Experiment page > artifact compare view > run column header prompt metadata > max tokens parameter"
   },
-  "6KFQMl": {
-    "defaultMessage": "Get shareable link",
-    "description": "Title text for the experiment \"Get link\" modal"
-  },
   "6Q/0BO": {
     "defaultMessage": "The retrieval groundedness LLM judge returns a binary evaluation and written rationale on whether the generated response is factually consistent with the agent's retrieved context.",
     "description": "Evaluation results > known type of evaluation result assessment > description of retrieval groundedness judge."
@@ -2139,6 +2151,10 @@
     "defaultMessage": "No matching users",
     "description": "Review queue: no users match the owner search"
   },
+  "8Oqhz5": {
+    "defaultMessage": "Copy failed — clipboard unavailable.",
+    "description": "Error toast shown when copying a saved experiment view share link fails"
+  },
   "8Rlf8s": {
     "defaultMessage": "— The model decides whether to call one or more tools (default).",
     "description": "Description of the Auto tool choice in the Tools info popover"
@@ -2267,9 +2283,17 @@
     "defaultMessage": "{timeSince, plural, =1 {1 second} other {# seconds}} ago",
     "description": "Text for time in seconds since given date for MLflow views"
   },
+  "95ScZ3": {
+    "defaultMessage": "View name",
+    "description": "Placeholder for the name input when saving an experiment view"
+  },
   "961sxj": {
     "defaultMessage": "Success Rate",
     "description": "Label for success rate statistic"
+  },
+  "96tEXl": {
+    "defaultMessage": "This saved view no longer exists.",
+    "description": "Error toast shown when opening a saved traces view that has been deleted"
   },
   "97xY+o": {
     "defaultMessage": "Loading endpoints...",
@@ -2523,6 +2547,10 @@
     "defaultMessage": "Child runs loading",
     "description": "Run page > Overview > Child runs loading"
   },
+  "A6k+VR": {
+    "defaultMessage": "Save the current columns, filters, sort and time range as a named view, then share it by link.",
+    "description": "Explanation shown in the save-traces-view modal describing what a saved view captures"
+  },
   "A7R0ii": {
     "defaultMessage": "Copy path",
     "description": "Copy tooltip to copy experiment path from experiment runs table header"
@@ -2651,6 +2679,10 @@
     "defaultMessage": "Usage",
     "description": "Page title"
   },
+  "AiESnf": {
+    "defaultMessage": "This view is too large to save. Try hiding some columns or charts, then save again.",
+    "description": "Error shown when a saved experiment view exceeds the experiment-tag size limit"
+  },
   "AmLGSf": {
     "defaultMessage": "Apply filters",
     "description": "Usage overview > apply filters button"
@@ -2726,6 +2758,10 @@
   "B5K1Ix": {
     "defaultMessage": "No attributes found",
     "description": "Empty state for the attributes tab in the model trace explorer. Attributes are properties of a span that the user defines."
+  },
+  "B72CCA": {
+    "defaultMessage": "This saved view could not be shared.",
+    "description": "Error toast shown when building a saved traces view share link fails"
   },
   "B80MC6": {
     "defaultMessage": "Contour Plot",
@@ -3539,6 +3575,10 @@
     "defaultMessage": "Parallel coordinates",
     "description": "Experiment tracking > runs charts > add chart menu > parallel coordinates"
   },
+  "FD9uxI": {
+    "defaultMessage": "Delete saved view",
+    "description": "Title of the delete-traces-view confirmation"
+  },
   "FFe+Ug": {
     "defaultMessage": "Type a value",
     "description": "Key-value tag editor modal > Value input placeholder"
@@ -3723,6 +3763,10 @@
     "defaultMessage": "Prompt Template",
     "description": "Experiment page > new run modal > prompt examples > prompt template title"
   },
+  "GFAm1C": {
+    "defaultMessage": "A view named \"{name}\" already exists. Choose a different name.",
+    "description": "Error shown when saving an experiment view whose name is already taken"
+  },
   "GJWVBA": {
     "defaultMessage": "Inputs",
     "description": "Table subtitle for schema inputs in the model comparison page"
@@ -3798,6 +3842,10 @@
   "Gm77Ws": {
     "defaultMessage": "Loading artifact failed",
     "description": "Run page > artifact view > error state > default error message"
+  },
+  "Gnn+ae": {
+    "defaultMessage": "Link to \"{name}\" copied — anyone with access can open this view.",
+    "description": "Confirmation toast shown after copying a saved traces view share link"
   },
   "GogRws": {
     "defaultMessage": "Loading judges...",
@@ -4099,6 +4147,10 @@
     "defaultMessage": "Add tag \"{tagKey}\"",
     "description": "Key-value tag editor modal > Tag dropdown Manage Modal > Add new tag button"
   },
+  "IJgSCU": {
+    "defaultMessage": "No saved views yet",
+    "description": "Empty state shown in the saved views dropdown when no views exist"
+  },
   "IKx3DN": {
     "defaultMessage": "Predict on a Pandas DataFrame.",
     "description": "Code comment which states on how we can predict using pandas DataFrame"
@@ -4207,6 +4259,10 @@
     "defaultMessage": "Trace Archival Location",
     "description": "Label for workspace trace archival location field"
   },
+  "J/D4aJ": {
+    "defaultMessage": "This saved view could not be opened.",
+    "description": "Error toast shown when a saved traces view fails to decode"
+  },
   "J/srtP": {
     "defaultMessage": "{count} {count, plural, one {value} other {values}}",
     "description": "Tag showing the number of unique string values in session assessment"
@@ -4247,6 +4303,10 @@
     "defaultMessage": "Filters{numFilters}",
     "description": "Evaluation review > evaluations list > filter dropdown button"
   },
+  "JBZ+Q+": {
+    "defaultMessage": "Delete saved view",
+    "description": "Title of the confirmation dialog for deleting a saved experiment view"
+  },
   "JCboZ7": {
     "defaultMessage": "Path copied",
     "description": "Tooltip displayed after experiment path was successfully copied to clipboard"
@@ -4266,6 +4326,10 @@
   "JGQ5B2": {
     "defaultMessage": "Add",
     "description": "Model registry > model version table > metadata column > 'add' button label"
+  },
+  "JGVWJS": {
+    "defaultMessage": "Share",
+    "description": "Label for the button that opens the save-and-share-view modal in the traces toolbar"
   },
   "JJ43Fa": {
     "defaultMessage": "Error",
@@ -4502,6 +4566,10 @@
   "Ka1jM2": {
     "defaultMessage": "Disabled",
     "description": "Runs charts > line chart > ignore outliers > disabled label"
+  },
+  "Kc9rYy": {
+    "defaultMessage": "Delete saved view",
+    "description": "Accessible label for the button that deletes a saved view"
   },
   "KcGozs": {
     "defaultMessage": "Endpoint:",
@@ -4850,6 +4918,10 @@
   "MQ4Voz": {
     "defaultMessage": "{count, plural, one {Input} other {Inputs}}",
     "description": "Evaluation review > input section > title"
+  },
+  "MQfqVe": {
+    "defaultMessage": "Delete \"{name}\"? This can't be undone.",
+    "description": "Body of the delete-traces-view confirmation"
   },
   "MQlFT0": {
     "defaultMessage": "Inputs",
@@ -6115,6 +6187,10 @@
     "defaultMessage": "Result",
     "description": "Result column header"
   },
+  "SaJbyH": {
+    "defaultMessage": "Copy share link",
+    "description": "Label for the button that copies a saved view share link"
+  },
   "Sb+wLa": {
     "defaultMessage": "Model configuration stores the LLM settings associated with this prompt.",
     "description": "Help text explaining model configuration purpose"
@@ -6671,6 +6747,10 @@
     "defaultMessage": "Delete",
     "description": "Delete webhook button"
   },
+  "VM1pKU": {
+    "defaultMessage": "This view is too large to save.",
+    "description": "Error toast shown when a saved traces view exceeds the experiment-tag size limit"
+  },
   "VMTV4I": {
     "defaultMessage": "Getting Started",
     "description": "Home page features section title"
@@ -6742,6 +6822,10 @@
   "VcNdOq": {
     "defaultMessage": "No description",
     "description": "Run page > Overview > Description section > Empty value placeholder"
+  },
+  "Vcxqhk": {
+    "defaultMessage": "No views match your search",
+    "description": "Empty state shown in the saved views dropdown when the search matches nothing"
   },
   "VfGJFc": {
     "defaultMessage": "Deleted traces cannot be restored. Are you sure you want to proceed?",
@@ -7375,6 +7459,10 @@
     "defaultMessage": "Start:",
     "description": "Label for the start time of a span"
   },
+  "YXS+Tk": {
+    "defaultMessage": "You're viewing a shared view. Your changes won't be saved unless you override your own view.",
+    "description": "Traces page > shared view banner explaining that changes are not persisted while previewing"
+  },
   "YYqxG3": {
     "defaultMessage": "No matching users",
     "description": "Add to review queue: no users match the search"
@@ -7722,6 +7810,10 @@
   "aAAHaS": {
     "defaultMessage": "Context insufficient",
     "description": "Evaluation results > context sufficiency assessment > negative value label. Displayed if retrieved context is insufficient to generate the expected response."
+  },
+  "aAY0J8": {
+    "defaultMessage": "Override my view",
+    "description": "Traces shared view banner > button that adopts the shared view into the user's own view"
   },
   "aAcCh2": {
     "defaultMessage": "Analyze with Assistant",
@@ -8355,6 +8447,10 @@
     "defaultMessage": "Learn more about configuring judges",
     "description": "Link text for configuring judges documentation"
   },
+  "d5gWbr": {
+    "defaultMessage": "This view could not be applied. Try again in a moment.",
+    "description": "Traces page > shared view > error toast when overriding before the view could be decoded"
+  },
   "d6Mx+/": {
     "defaultMessage": "Current password is required",
     "description": "Validation error when the current-password field is empty"
@@ -8663,6 +8759,10 @@
     "defaultMessage": "Remove model",
     "description": "Tooltip for remove traffic split model button"
   },
+  "eYEyfq": {
+    "defaultMessage": "Delete",
+    "description": "Confirm button for deleting a traces view"
+  },
   "eYZ/ZL": {
     "defaultMessage": "Endpoints",
     "description": "Breadcrumb link to endpoints list"
@@ -8787,6 +8887,10 @@
     "defaultMessage": "Numeric",
     "description": "Review question input type: numeric"
   },
+  "fCT8Fj": {
+    "defaultMessage": "Saved to this experiment. Anyone with access can open this view from the link or the Views list.",
+    "description": "Confirmation shown after saving an experiment view, explaining that the link opens the saved view"
+  },
   "fHI22G": {
     "defaultMessage": "JSON",
     "description": "Label for the JSON render mode in the model trace explorer inputs/outputs tab"
@@ -8882,6 +8986,10 @@
   "ffema5": {
     "defaultMessage": "Experiment ID",
     "description": "Run page > Overview > experiment ID section label"
+  },
+  "fh1apj": {
+    "defaultMessage": "View name",
+    "description": "Placeholder for the name input when saving a traces view"
   },
   "fh6RWb": {
     "defaultMessage": "{count} more...",
@@ -9503,6 +9611,10 @@
     "defaultMessage": "Correctness assessment is missing. This is likely because you have not provided an expected response (ground truth) or grading notes.",
     "description": "Evaluation results > known type of evaluation result assessment > correctness assessment. Used to indicate if the result is correct in context of LLMs evaluation. Label displayed if user provided custom value, e.g. \"Correctness: mostly yes, have gaps\""
   },
+  "i7fiTI": {
+    "defaultMessage": "Delete",
+    "description": "Confirm button for deleting a saved experiment view"
+  },
   "i9OADf": {
     "defaultMessage": "Params",
     "description": "Experiment page > group by runs control > params section label"
@@ -9678,6 +9790,10 @@
   "iruFlr": {
     "defaultMessage": "Running the judge from the UI is only supported with {supportedProvider} endpoints, but the current model uses the {currentProvider} provider",
     "description": "Tooltip message when model provider is not supported. supportedProvider is the required provider type, currentProvider is what the model currently uses."
+  },
+  "itlAT2": {
+    "defaultMessage": "This experiment has reached the maximum of {max} saved views. Delete a view before saving a new one.",
+    "description": "Error toast shown when saving a traces view once the experiment is at the saved-view cap"
   },
   "ivRq5S": {
     "defaultMessage": "Send Feedback",
@@ -10235,6 +10351,10 @@
     "defaultMessage": "No matching data found for the available runs.",
     "description": "Experiment tracking > runs charts > parallel coordinates chart preview > no data found description"
   },
+  "lY4pBq": {
+    "defaultMessage": "Delete \"{name}\"? This can't be undone.",
+    "description": "Body of the confirmation dialog for deleting a saved experiment view"
+  },
   "lZPbxb": {
     "defaultMessage": "Hide charts with no data",
     "description": "Experiment page > control bar > label for a checkbox toggle button that hides chart cards with no corresponding data"
@@ -10266,6 +10386,10 @@
   "ljrrDi": {
     "defaultMessage": "Admin",
     "description": "Users table admin header"
+  },
+  "ll6dsG": {
+    "defaultMessage": "This experiment has reached the maximum of {max} saved views. Delete a view before saving a new one.",
+    "description": "Message shown in the save-view modal when the experiment has reached the saved-view limit"
   },
   "llVQ2r": {
     "defaultMessage": "Outputs ({numOutputs})",
@@ -10471,6 +10595,10 @@
     "defaultMessage": "Logged models",
     "description": "Run page > Overview > Run models section label"
   },
+  "mk/23q": {
+    "defaultMessage": "This experiment has reached the maximum of {max} saved views. Delete a view before saving a new one.",
+    "description": "Message shown in the save-traces-view modal when the experiment has reached the saved-view cap"
+  },
   "mltH0e": {
     "defaultMessage": "Show assessments",
     "description": "Label for the button to show the assessments pane"
@@ -10566,6 +10694,10 @@
   "n4on5x": {
     "defaultMessage": "Create",
     "description": "Gateway > API keys list > Create button"
+  },
+  "n545X4": {
+    "defaultMessage": "A view named \"{name}\" already exists. Choose a different name.",
+    "description": "Error toast shown when saving a traces view whose name is already taken"
   },
   "n6SrIn": {
     "defaultMessage": "Edit history",
@@ -10935,6 +11067,10 @@
     "defaultMessage": "Datasets",
     "description": "Region label for the V2 evaluation datasets table — wraps the table and pagination"
   },
+  "ou0mNZ": {
+    "defaultMessage": "Save & share view",
+    "description": "Title of the modal that saves the current traces view and produces a shareable link"
+  },
   "ov1whU": {
     "defaultMessage": "AI Judge",
     "description": "Label for AI judge in the tooltip for the assessment in the evaluation metrics."
@@ -11014,6 +11150,10 @@
   "pEpexK": {
     "defaultMessage": "Clear filters",
     "description": "Label for a button that clears all filters, visible on a experiment runs page next to a empty state when all runs have been filtered out"
+  },
+  "pJ57zV": {
+    "defaultMessage": "Link to \"{name}\" copied — anyone with access can open this view.",
+    "description": "Confirmation toast shown after copying a saved experiment view share link"
   },
   "pMb1cg": {
     "defaultMessage": "Download {contentType} ({size})",
@@ -11283,6 +11423,10 @@
     "defaultMessage": "Copied to clipboard",
     "description": "Success message after copying trace link"
   },
+  "qeC5dV": {
+    "defaultMessage": "Failed to save the view.",
+    "description": "Error toast shown when saving a traces view fails"
+  },
   "qhOwHa": {
     "defaultMessage": "Endpoints",
     "description": "Sidebar link for gateway endpoints"
@@ -11391,6 +11535,10 @@
     "defaultMessage": "Cancel judge",
     "description": "Button text for canceling judge evaluation"
   },
+  "r7THIr": {
+    "defaultMessage": "Copy failed — clipboard unavailable.",
+    "description": "Error toast shown when copying a saved traces view share link fails"
+  },
   "r7aGM3": {
     "defaultMessage": "Save",
     "description": "Save button in unified trace tag assignment modal"
@@ -11398,10 +11546,6 @@
   "r91Gz/": {
     "defaultMessage": "Duplicate",
     "description": "Gateway > Endpoints list > Duplicate button"
-  },
-  "r9EsGo": {
-    "defaultMessage": "This view is too large to fit in a link. The link will open the experiment with your filters and sorting, but without the saved column layout and charts.",
-    "description": "Warning shown in the experiment share-link modal when the view is too large to embed in the URL and a simplified link is shared instead"
   },
   "rAAy4b": {
     "defaultMessage": "Open dataset record {recordId}",
@@ -11771,6 +11915,10 @@
     "defaultMessage": "Inputs ({numInputs})",
     "description": "Input section header for schema table in model version page"
   },
+  "sy4S+d": {
+    "defaultMessage": "Save & share view",
+    "description": "Title of the modal that saves the current experiment view and produces a shareable link"
+  },
   "syQ4eZ": {
     "defaultMessage": "Are the tool calls and their arguments correct for the request?",
     "description": "Hint for ToolCallCorrectness template"
@@ -12139,6 +12287,10 @@
     "defaultMessage": "Feedback",
     "description": "Label for the feedback section in the assessments pane"
   },
+  "uw/A3k": {
+    "defaultMessage": "Undo",
+    "description": "Traces page > shared view > undo button on the override confirmation toast"
+  },
   "uyx2Bd": {
     "defaultMessage": "search_traces syntax",
     "description": "Link text for search traces documentation"
@@ -12226,6 +12378,10 @@
   "vQa9lQ": {
     "defaultMessage": "Experiment type",
     "description": "Label for the experiment type selector in the experiment view header"
+  },
+  "vQe6Gb": {
+    "defaultMessage": "Save the current column layout, filters, sort and charts as a named view, then share it by link.",
+    "description": "Explanation shown in the save-and-share-view modal describing what a saved view captures"
   },
   "vSI23W": {
     "defaultMessage": "Provider cannot be changed. Create a new key if a different provider is needed.",
@@ -12395,6 +12551,10 @@
     "defaultMessage": "Direct",
     "description": "Source label for a per-resource permission granted directly to the user (not via a role)"
   },
+  "wKHZOA": {
+    "defaultMessage": "Saved to this experiment. Anyone with access can open this view from the link or the Views list.",
+    "description": "Confirmation shown after saving a traces view"
+  },
   "wKNdFh": {
     "defaultMessage": "Run judge on session",
     "description": "Title for run judge modal in sessions view"
@@ -12439,6 +12599,10 @@
     "defaultMessage": "AutoML",
     "description": "Label for generic AutoML experiments"
   },
+  "waKoIu": {
+    "defaultMessage": "Save",
+    "description": "Button that saves the current experiment view as a named view"
+  },
   "wbRVln": {
     "defaultMessage": "Metrics",
     "description": "Title for metrics page"
@@ -12446,6 +12610,10 @@
   "wcSVYI": {
     "defaultMessage": "Are you sure you want to save and close without adding \"{tag}\"",
     "description": "Key-value tag editor modal > Unsaved tag message"
+  },
+  "wcVvZ5": {
+    "defaultMessage": "Save",
+    "description": "Button that saves the current traces view"
   },
   "wciksY": {
     "defaultMessage": "Here's how to optimize your prompt with your dataset in your Python code:",
@@ -12526,6 +12694,10 @@
   "x+e1xE": {
     "defaultMessage": "Is tool usage efficient throughout the conversation?",
     "description": "Hint for ConversationalToolCallEfficiency template"
+  },
+  "x+qOh2": {
+    "defaultMessage": "Views",
+    "description": "Label for the saved views dropdown in the traces toolbar"
   },
   "x/YJtF": {
     "defaultMessage": "MLflow MCP server",
@@ -12882,6 +13054,10 @@
   "yoD1c7": {
     "defaultMessage": "Usage Tracking",
     "description": "Section title for usage tracking configuration"
+  },
+  "yqauYf": {
+    "defaultMessage": "Search saved views",
+    "description": "Placeholder for the search input in the saved views dropdown"
   },
   "yrsFOP": {
     "defaultMessage": "Datasets",
